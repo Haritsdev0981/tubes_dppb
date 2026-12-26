@@ -176,8 +176,23 @@ class ApiClient {
 
   Future<dynamic> _handleResponse(http.Response response) async {
     final statusCode = response.statusCode;
-    final dynamic decoded =
-        response.body.isNotEmpty ? jsonDecode(response.body) : null;
+    dynamic decoded;
+
+    if (response.body.isNotEmpty) {
+      try {
+        decoded = jsonDecode(response.body);
+      } on FormatException {
+        if (statusCode >= 200 && statusCode < 300) {
+          throw ApiException(
+            message: 'Format data dari server tidak valid.',
+            statusCode: statusCode,
+          );
+        }
+        // Respons error non-JSON (mis. halaman HTML 502/504) tetap ditangani
+        // di bawah agar statusCode HTTP tetap terbaca.
+        decoded = null;
+      }
+    }
 
     if (statusCode >= 200 && statusCode < 300) {
       return decoded;

@@ -1,15 +1,31 @@
-/// Konfigurasi terpusat untuk REST API publik TELOVED.
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+
+/// Konfigurasi terpusat untuk REST API TELOVED.
 ///
-/// Base URL dapat dioverride saat build/run menggunakan:
-/// `flutter run --dart-define=API_BASE_URL=https://api.domain-kelompok.com/api`
+/// Secara default mengarah ke server backend lokal (localhost) selama tahap
+/// development:
+/// - Android Emulator: `http://10.0.2.2:8000/api`
+/// - iOS Simulator / Web / Desktop: `http://127.0.0.1:8000/api`
+///
+/// Base URL dapat dioverride kapan saja (mis. beda port, IP LAN HP fisik,
+/// atau URL publik saat sudah di-hosting) menggunakan:
+/// `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api`
 class ApiConfig {
   ApiConfig._();
 
-  /// URL publik REST API yang sudah di-hosting (bukan localhost/10.0.2.2/IP lokal).
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://api.teloved.example.com/api',
-  );
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// URL dasar REST API aktif.
+  static String get baseUrl {
+    if (_envBaseUrl.isNotEmpty) {
+      return _envBaseUrl;
+    }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api';
+    }
+    return 'http://127.0.0.1:8000/api';
+  }
 
   /// Durasi timeout standar untuk setiap request HTTP.
   static const Duration requestTimeout = Duration(seconds: 20);
@@ -33,9 +49,10 @@ class ApiConfig {
 
   /// Membangun [Uri] lengkap dari [path] dan [queryParameters] opsional.
   static Uri buildUri(String path, [Map<String, dynamic>? queryParameters]) {
-    final normalizedBase = baseUrl.endsWith('/')
-        ? baseUrl.substring(0, baseUrl.length - 1)
-        : baseUrl;
+    final currentBase = baseUrl;
+    final normalizedBase = currentBase.endsWith('/')
+        ? currentBase.substring(0, currentBase.length - 1)
+        : currentBase;
     final normalizedPath = path.startsWith('/') ? path : '/$path';
 
     final uri = Uri.parse('$normalizedBase$normalizedPath');

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/screens/auth/welcome_screen.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
+import 'package:tubes_dppb/utils/app_theme.dart';
 
 void main() {
   runApp(const TelovedApp());
@@ -18,10 +19,7 @@ class TelovedApp extends StatelessWidget {
     return MaterialApp(
       title: 'TELOVED',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF006D77)),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
       initialRoute: AppRoutes.welcome,
       routes: {
         AppRoutes.welcome: (context) => const WelcomeScreen(),

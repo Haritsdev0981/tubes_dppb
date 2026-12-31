@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/models/product.dart';
 import 'package:tubes_dppb/screens/seller/product_form_screen.dart';
+import 'package:tubes_dppb/screens/seller/product_images_screen.dart';
 import 'package:tubes_dppb/services/api_client.dart';
 import 'package:tubes_dppb/services/product_service.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -267,6 +268,21 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                         onPressed: () => _openForm(product: product),
                         icon: const Icon(Icons.edit_outlined, size: 18),
                         label: const Text('Ubah'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  ProductImagesScreen(product: product),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.photo_library_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Kelola Foto'),
                       ),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(

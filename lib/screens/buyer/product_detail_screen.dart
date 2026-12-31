@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/models/product.dart';
+import 'package:tubes_dppb/models/product_image.dart';
+import 'package:tubes_dppb/services/product_image_service.dart';
 import 'package:tubes_dppb/services/product_service.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
 import 'package:tubes_dppb/utils/formatters.dart';
 import 'package:tubes_dppb/widgets/app_snackbar.dart';
+import 'package:tubes_dppb/widgets/product_image_gallery.dart';
 import 'package:tubes_dppb/widgets/status_badge.dart';
 
 /// Halaman Detail Produk POV **Buyer** yang menerima objek [Product] dari katalog,
@@ -14,12 +17,14 @@ class ProductDetailScreen extends StatefulWidget {
     super.key,
     required this.product,
     this.productService,
+    this.productImageService,
     this.onAddToWishlist,
     this.onCheckout,
   });
 
   final Product product;
   final ProductService? productService;
+  final ProductImageService? productImageService;
   final ValueChanged<Product>? onAddToWishlist;
   final ValueChanged<Product>? onCheckout;
 
@@ -29,6 +34,8 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Product _product;
+  late final ProductImageService _productImageService;
+  List<ProductImage> _galleryImages = const [];
   bool _isWishlisted = false;
   bool _isRefreshing = false;
 
@@ -36,15 +43,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void initState() {
     super.initState();
     _product = widget.product;
+    _productImageService = widget.productImageService ?? ProductImageService();
+    _loadGalleryImages();
+  }
+
+  Future<void> _loadGalleryImages() async {
+    if (_product.id <= 0) return;
+    try {
+      final items = await _productImageService.getProductImages(_product.id);
+      if (!mounted || items.isEmpty) return;
+      setState(() => _galleryImages = items);
+    } catch (_) {
+      // Tetap gunakan fallback imageUrl utama pada Product jika galeri gagal dimuat.
+    }
   }
 
   Future<void> _refreshDetail() async {
-    if (widget.productService == null || _product.id <= 0) return;
     setState(() => _isRefreshing = true);
     try {
-      final latest = await widget.productService!.getProductDetail(_product.id);
-      if (!mounted) return;
-      setState(() => _product = latest);
+      if (widget.productService != null && _product.id > 0) {
+        final latest =
+            await widget.productService!.getProductDetail(_product.id);
+        if (mounted) {
+          setState(() => _product = latest);
+        }
+      }
+      await _loadGalleryImages();
     } catch (_) {
       // Tetap gunakan data produk yang sudah diterima dari halaman katalog.
     } finally {
@@ -52,6 +76,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         setState(() => _isRefreshing = false);
       }
     }
+  }
+
+  List<String> get _resolvedImageUrls {
+    if (_galleryImages.isNotEmpty) {
+      return _galleryImages.map((item) => item.imageUrl).toList();
+    }
+    if (_product.imageUrl != null && _product.imageUrl!.trim().isNotEmpty) {
+      return [_product.imageUrl!.trim()];
+    }
+    return const [];
   }
 
   void _handleWishlistTap() {
@@ -110,12 +144,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_isRefreshing) const LinearProgressIndicator(),
-              Hero(
-                tag: 'product-image-${_product.id}',
-                child: AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: _buildHeroImage(_product.imageUrl),
-                ),
+              ProductImageGallery(
+                productId: _product.id,
+                imageUrls: _resolvedImageUrls,
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -260,39 +291,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeroImage(String? imageUrl) {
-    final url = imageUrl?.trim() ?? '';
-    if (url.isEmpty) {
-      return _imageFallback();
-    }
-
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Container(
-          color: const Color(0xFFEDF2F4),
-          alignment: Alignment.center,
-          child: const CircularProgressIndicator(),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) => _imageFallback(),
-    );
-  }
-
-  Widget _imageFallback() {
-    return Container(
-      color: const Color(0xFFEDF2F4),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_not_supported_outlined,
-        size: 56,
-        color: AppTheme.textSecondary,
       ),
     );
   }

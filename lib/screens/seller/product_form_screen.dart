@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/models/category.dart';
 import 'package:tubes_dppb/models/product.dart';
 import 'package:tubes_dppb/services/api_client.dart';
+import 'package:tubes_dppb/services/category_service.dart';
 import 'package:tubes_dppb/services/product_service.dart';
 import 'package:tubes_dppb/widgets/app_snackbar.dart';
 
@@ -13,10 +15,12 @@ class ProductFormScreen extends StatefulWidget {
     super.key,
     this.product,
     this.productService,
+    this.categoryService,
   });
 
   final Product? product;
   final ProductService? productService;
+  final CategoryService? categoryService;
 
   @override
   State<ProductFormScreen> createState() => _ProductFormScreenState();
@@ -25,6 +29,7 @@ class ProductFormScreen extends StatefulWidget {
 class _ProductFormScreenState extends State<ProductFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final ProductService _productService;
+  late final CategoryService _categoryService;
 
   late final TextEditingController _nameController;
   late final TextEditingController _categoryIdController;
@@ -33,6 +38,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final TextEditingController _imageUrlController;
   late final TextEditingController _descriptionController;
 
+  List<Category> _categories = const [];
+  int? _selectedCategoryId;
   late String _selectedCondition;
   late String _selectedAvailability;
   bool _isSubmitting = false;
@@ -43,13 +50,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   void initState() {
     super.initState();
     _productService = widget.productService ?? ProductService();
+    _categoryService = widget.categoryService ?? CategoryService();
     final existing = widget.product;
 
     _nameController = TextEditingController(text: existing?.name ?? '');
+    _selectedCategoryId =
+        existing != null && existing.categoryId > 0 ? existing.categoryId : 1;
     _categoryIdController = TextEditingController(
-      text: existing != null && existing.categoryId > 0
-          ? existing.categoryId.toString()
-          : '1',
+      text: _selectedCategoryId.toString(),
     );
     _priceController = TextEditingController(
       text: existing != null ? existing.price.toInt().toString() : '',
@@ -63,6 +71,25 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     _selectedCondition = existing?.condition ?? 'Good';
     _selectedAvailability = existing?.availability ?? 'Available';
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final items = await _categoryService.getCategories();
+      if (!mounted || items.isEmpty) return;
+      setState(() {
+        _categories = items;
+        final hasSelected =
+            items.any((category) => category.id == _selectedCategoryId);
+        if (!hasSelected) {
+          _selectedCategoryId = items.first.id;
+          _categoryIdController.text = _selectedCategoryId.toString();
+        }
+      });
+    } catch (_) {
+      // Tetap gunakan input fallback ID Kategori jika gagal memuat dari API.
+    }
   }
 
   @override
@@ -168,23 +195,56 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _categoryIdController,
-                      enabled: !_isSubmitting,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'ID Kategori',
-                        hintText: 'Contoh: 1',
+                    if (_categories.isNotEmpty)
+                      DropdownButtonFormField<int>(
+                        initialValue: _selectedCategoryId,
+                        decoration: const InputDecoration(
+                          labelText: 'Kategori Produk',
+                        ),
+                        items: _categories
+                            .map(
+                              (category) => DropdownMenuItem<int>(
+                                value: category.id,
+                                child: Text(category.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: _isSubmitting
+                            ? null
+                            : (value) {
+                                if (value != null) {
+                                  setState(() {
+                                    _selectedCategoryId = value;
+                                    _categoryIdController.text =
+                                        value.toString();
+                                  });
+                                }
+                              },
+                        validator: (value) {
+                          if (value == null || value <= 0) {
+                            return 'Kategori wajib dipilih';
+                          }
+                          return null;
+                        },
+                      )
+                    else
+                      TextFormField(
+                        controller: _categoryIdController,
+                        enabled: !_isSubmitting,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'ID Kategori',
+                          hintText: 'Contoh: 1',
+                        ),
+                        validator: (value) {
+                          final id = int.tryParse(value?.trim() ?? '');
+                          if (id == null || id <= 0) {
+                            return 'ID kategori harus berupa angka positif';
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        final id = int.tryParse(value?.trim() ?? '');
-                        if (id == null || id <= 0) {
-                          return 'ID kategori harus berupa angka positif';
-                        }
-                        return null;
-                      },
-                    ),
                     const SizedBox(height: 14),
                     Row(
                       children: [

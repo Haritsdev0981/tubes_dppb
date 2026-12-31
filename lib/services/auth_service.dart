@@ -18,8 +18,8 @@ class AuthService {
   }) {
     final storage = tokenStorage ?? TokenStorage();
     return AuthService._(
-      tokenStorage: storage,
-      apiClient: apiClient ??
+      storage,
+      apiClient ??
           ApiClient(
             tokenStorage: storage,
             onUnauthorized: onUnauthorized,
@@ -27,11 +27,7 @@ class AuthService {
     );
   }
 
-  AuthService._({
-    required TokenStorage tokenStorage,
-    required ApiClient apiClient,
-  })  : _tokenStorage = tokenStorage,
-        _apiClient = apiClient;
+  AuthService._(this._tokenStorage, this._apiClient);
 
   final TokenStorage _tokenStorage;
   final ApiClient _apiClient;

@@ -213,8 +213,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text('Masuk'),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text('Belum punya akun?'),
                         TextButton(

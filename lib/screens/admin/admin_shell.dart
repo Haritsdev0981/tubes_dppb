@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/screens/admin/product_moderation_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -80,14 +81,7 @@ class _AdminShellState extends State<AdminShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       widget.dashboardTab ?? _AdminDashboardOverview(onSelectTab: _selectTab),
-      widget.moderationTab ??
-          const RoleTabPlaceholder(
-            icon: Icons.fact_check_outlined,
-            title: 'Moderasi Produk',
-            description:
-                'Tinjau antrean produk baru, setujui publikasi (Approve), tolak dengan alasan (Reject), atau nonaktifkan produk melanggar.',
-            issueRef: 'Integrasi CRUD #7 (products - moderasi)',
-          ),
+      widget.moderationTab ?? const ProductModerationScreen(),
       widget.categoriesTab ??
           const RoleTabPlaceholder(
             icon: Icons.category_outlined,

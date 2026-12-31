@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/screens/seller/seller_products_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -80,14 +81,7 @@ class _SellerShellState extends State<SellerShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       widget.dashboardTab ?? _SellerDashboardOverview(onSelectTab: _selectTab),
-      widget.productsTab ??
-          const RoleTabPlaceholder(
-            icon: Icons.inventory_2_outlined,
-            title: 'Produk Saya',
-            description:
-                'Kelola daftar produk preloved, stok, harga, status moderasi, serta galeri foto produk.',
-            issueRef: 'Integrasi CRUD #7 (products) & #9 (product_images)',
-          ),
+      widget.productsTab ?? const SellerProductsScreen(),
       widget.ordersTab ??
           const RoleTabPlaceholder(
             icon: Icons.assignment_outlined,

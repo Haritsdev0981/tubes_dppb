@@ -27,12 +27,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: const BuyerShell(),
+        home: const BuyerShell(
+          catalogTab: Center(child: Text('Katalog Tab')),
+        ),
       ),
     );
 
     expect(find.text('Beranda TELOVED'), findsOneWidget);
-    expect(find.text('Ringkasan Aktivitas Buyer'), findsOneWidget);
+    expect(find.text('Katalog Tab'), findsOneWidget);
 
     await tester.tap(find.text('Wishlist').last);
     await tester.pumpAndSettle();
@@ -57,7 +59,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: const SellerShell(),
+        home: const SellerShell(
+          productsTab: Center(child: Text('Produk Seller Tab')),
+        ),
       ),
     );
 
@@ -67,6 +71,7 @@ void main() {
     await tester.tap(find.text('Produk').last);
     await tester.pumpAndSettle();
     expect(find.text('Produk Saya').first, findsOneWidget);
+    expect(find.text('Produk Seller Tab'), findsOneWidget);
 
     await tester.tap(find.text('Pesanan').last);
     await tester.pumpAndSettle();
@@ -82,7 +87,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: const AdminShell(),
+        home: const AdminShell(
+          moderationTab: Center(child: Text('Moderasi Tab')),
+        ),
       ),
     );
 
@@ -92,6 +99,7 @@ void main() {
     await tester.tap(find.text('Moderasi').last);
     await tester.pumpAndSettle();
     expect(find.text('Moderasi Produk').first, findsOneWidget);
+    expect(find.text('Moderasi Tab'), findsOneWidget);
 
     await tester.tap(find.text('Kategori').last);
     await tester.pumpAndSettle();
@@ -102,7 +110,8 @@ void main() {
     expect(find.text('Kelola Pengguna'), findsOneWidget);
   });
 
-  testWidgets('Shell logout shows ConfirmDialog, clears token, and redirects to login',
+  testWidgets(
+      'Shell logout shows ConfirmDialog, clears token, and redirects to login',
       (tester) async {
     final storage = TokenStorage();
     await storage.saveSession(token: 'active-token', role: 'buyer', userId: 7);
@@ -116,7 +125,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
-        home: BuyerShell(authService: authService),
+        home: BuyerShell(
+          authService: authService,
+          catalogTab: const Center(child: Text('Katalog Tab')),
+        ),
         routes: {
           AppRoutes.login: (_) => const Scaffold(body: Text('Halaman Login')),
         },

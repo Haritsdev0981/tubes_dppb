@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/screens/buyer/catalog_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -79,7 +80,7 @@ class _BuyerShellState extends State<BuyerShell> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      widget.catalogTab ?? _BuyerHomeOverview(onSelectTab: _selectTab),
+      widget.catalogTab ?? const CatalogScreen(),
       widget.wishlistTab ??
           const RoleTabPlaceholder(
             icon: Icons.favorite_outline_rounded,
@@ -149,109 +150,6 @@ class _BuyerShellState extends State<BuyerShell> {
             icon: Icon(Icons.person_outline_rounded),
             activeIcon: Icon(Icons.person_rounded),
             label: 'Profil',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BuyerHomeOverview extends StatelessWidget {
-  const _BuyerHomeOverview({required this.onSelectTab});
-
-  final ValueChanged<int> onSelectTab;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Card(
-            color: AppTheme.primary,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 40,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Selamat Datang, Buyer!',
-                          style: textTheme.titleMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Temukan barang preloved berkualitas dari mahasiswa Telkom University.',
-                          style: TextStyle(color: Colors.white70),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Ringkasan Aktivitas Buyer',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          ResponsiveMetricGrid(
-            children: [
-              DashboardSummaryCard(
-                title: 'Katalog Produk',
-                value: 'GridView',
-                subtitle: 'Min. 20 produk dari API (#7)',
-                icon: Icons.grid_view_rounded,
-                accentColor: AppTheme.primary,
-                onTap: () => AppSnackbar.showInfo(
-                  context,
-                  'Katalog produk akan terhubung pada Issue #7.',
-                ),
-              ),
-              DashboardSummaryCard(
-                title: 'Wishlist',
-                value: '0 Item',
-                subtitle: 'Barang yang disimpan (#11)',
-                icon: Icons.favorite_rounded,
-                accentColor: AppTheme.secondary,
-                onTap: () => onSelectTab(1),
-              ),
-              DashboardSummaryCard(
-                title: 'Pesanan Aktif',
-                value: '0 Order',
-                subtitle: 'Pantau status transaksi (#13)',
-                icon: Icons.local_shipping_outlined,
-                accentColor: AppTheme.info,
-                onTap: () => onSelectTab(2),
-              ),
-              DashboardSummaryCard(
-                title: 'Profil & Verifikasi',
-                value: 'Buyer',
-                subtitle: 'Kelola akun mahasiswa (#10)',
-                icon: Icons.verified_user_outlined,
-                accentColor: AppTheme.success,
-                onTap: () => onSelectTab(3),
-              ),
-            ],
           ),
         ],
       ),

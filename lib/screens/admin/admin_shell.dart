@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/screens/admin/category_management_screen.dart';
 import 'package:tubes_dppb/screens/admin/product_moderation_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
@@ -82,14 +83,7 @@ class _AdminShellState extends State<AdminShell> {
     final pages = <Widget>[
       widget.dashboardTab ?? _AdminDashboardOverview(onSelectTab: _selectTab),
       widget.moderationTab ?? const ProductModerationScreen(),
-      widget.categoriesTab ??
-          const RoleTabPlaceholder(
-            icon: Icons.category_outlined,
-            title: 'Kelola Kategori',
-            description:
-                'Tambah, ubah, dan hapus kategori produk preloved TELOVED (validasi nama unik & relasi produk).',
-            issueRef: 'Integrasi CRUD #8 (categories)',
-          ),
+      widget.categoriesTab ?? const CategoryManagementScreen(),
       widget.usersTab ??
           RoleTabPlaceholder(
             icon: Icons.manage_accounts_outlined,

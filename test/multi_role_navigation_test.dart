@@ -89,6 +89,7 @@ void main() {
         theme: AppTheme.lightTheme,
         home: const AdminShell(
           moderationTab: Center(child: Text('Moderasi Tab')),
+          categoriesTab: Center(child: Text('Kategori Tab')),
         ),
       ),
     );

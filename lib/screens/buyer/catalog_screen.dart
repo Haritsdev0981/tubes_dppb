@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/models/category.dart';
 import 'package:tubes_dppb/models/product.dart';
 import 'package:tubes_dppb/screens/buyer/product_detail_screen.dart';
 import 'package:tubes_dppb/services/api_client.dart';
+import 'package:tubes_dppb/services/category_service.dart';
 import 'package:tubes_dppb/services/product_service.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
 import 'package:tubes_dppb/widgets/error_retry_widget.dart';
@@ -14,9 +16,11 @@ class CatalogScreen extends StatefulWidget {
   const CatalogScreen({
     super.key,
     this.productService,
+    this.categoryService,
   });
 
   final ProductService? productService;
+  final CategoryService? categoryService;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -24,9 +28,11 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   late final ProductService _productService;
+  late final CategoryService _categoryService;
   final TextEditingController _searchController = TextEditingController();
 
   List<Product> _products = const [];
+  List<Category> _categories = const [];
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -46,7 +52,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
   void initState() {
     super.initState();
     _productService = widget.productService ?? ProductService();
+    _categoryService = widget.categoryService ?? CategoryService();
+    _loadCategories();
     _loadProducts();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final items = await _categoryService.getCategories();
+      if (!mounted) return;
+      setState(() => _categories = items);
+    } catch (_) {
+      // Tetap tampilkan katalog meskipun daftar kategori gagal dimuat.
+    }
   }
 
   @override
@@ -192,6 +210,38 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ],
           ),
         ),
+        if (_categories.isNotEmpty)
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                ChoiceChip(
+                  label: const Text('Semua Kategori'),
+                  selected: _selectedCategoryId == null,
+                  selectedColor: AppTheme.primary.withValues(alpha: 0.16),
+                  onSelected: (_) {
+                    setState(() => _selectedCategoryId = null);
+                    _loadProducts();
+                  },
+                ),
+                const SizedBox(width: 8),
+                for (final category in _categories) ...[
+                  ChoiceChip(
+                    label: Text(category.name),
+                    selected: _selectedCategoryId == category.id,
+                    selectedColor: AppTheme.primary.withValues(alpha: 0.16),
+                    onSelected: (_) {
+                      setState(() => _selectedCategoryId = category.id);
+                      _loadProducts();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
+          ),
         SizedBox(
           height: 44,
           child: ListView(

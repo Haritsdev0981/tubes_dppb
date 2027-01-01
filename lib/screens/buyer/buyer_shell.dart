@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/screens/buyer/catalog_screen.dart';
+import 'package:tubes_dppb/screens/profile/profile_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -97,16 +98,7 @@ class _BuyerShellState extends State<BuyerShell> {
                 'Riwayat pesanan, status pengiriman, konfirmasi penerimaan, dan pembayaran tampil di sini.',
             issueRef: 'Integrasi CRUD #13–#15 (orders & payments)',
           ),
-      widget.profileTab ??
-          RoleTabPlaceholder(
-            icon: Icons.person_outline_rounded,
-            title: 'Profil Buyer',
-            description:
-                'Kelola data profil, ajukan verifikasi mahasiswa Telkom University, atau keluar dari akun.',
-            issueRef: 'Integrasi CRUD #10 (users)',
-            actionLabel: 'Logout',
-            onAction: _handleLogout,
-          ),
+      widget.profileTab ?? const ProfileScreen(),
     ];
 
     return Scaffold(

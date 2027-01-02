@@ -29,6 +29,7 @@ void main() {
         theme: AppTheme.lightTheme,
         home: const BuyerShell(
           catalogTab: Center(child: Text('Katalog Tab')),
+          wishlistTab: Center(child: Text('Wishlist Tab')),
           profileTab: Center(child: Text('Profil Buyer Tab')),
         ),
       ),
@@ -40,6 +41,7 @@ void main() {
     await tester.tap(find.text('Wishlist').last);
     await tester.pumpAndSettle();
     expect(find.text('Wishlist Saya'), findsOneWidget);
+    expect(find.text('Wishlist Tab'), findsOneWidget);
 
     await tester.tap(find.text('Pesanan').last);
     await tester.pumpAndSettle();
@@ -132,6 +134,7 @@ void main() {
         home: BuyerShell(
           authService: authService,
           catalogTab: const Center(child: Text('Katalog Tab')),
+          wishlistTab: const Center(child: Text('Wishlist Tab')),
           profileTab: const Center(child: Text('Profil Buyer Tab')),
         ),
         routes: {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/screens/buyer/catalog_screen.dart';
+import 'package:tubes_dppb/screens/buyer/wishlist_screen.dart';
 import 'package:tubes_dppb/screens/profile/profile_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
@@ -82,14 +83,7 @@ class _BuyerShellState extends State<BuyerShell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       widget.catalogTab ?? const CatalogScreen(),
-      widget.wishlistTab ??
-          const RoleTabPlaceholder(
-            icon: Icons.favorite_outline_rounded,
-            title: 'Wishlist Buyer',
-            description:
-                'Daftar produk preloved favorit Anda akan ditampilkan menggunakan ListView.builder.',
-            issueRef: 'Integrasi CRUD #11 (wishlists)',
-          ),
+      widget.wishlistTab ?? const WishlistScreen(),
       widget.ordersTab ??
           const RoleTabPlaceholder(
             icon: Icons.receipt_long_outlined,

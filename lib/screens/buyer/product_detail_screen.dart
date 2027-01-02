@@ -3,6 +3,7 @@ import 'package:tubes_dppb/models/product.dart';
 import 'package:tubes_dppb/models/product_image.dart';
 import 'package:tubes_dppb/services/product_image_service.dart';
 import 'package:tubes_dppb/services/product_service.dart';
+import 'package:tubes_dppb/services/wishlist_service.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
 import 'package:tubes_dppb/utils/formatters.dart';
 import 'package:tubes_dppb/widgets/app_snackbar.dart';
@@ -18,6 +19,7 @@ class ProductDetailScreen extends StatefulWidget {
     required this.product,
     this.productService,
     this.productImageService,
+    this.wishlistService,
     this.onAddToWishlist,
     this.onCheckout,
   });
@@ -25,6 +27,7 @@ class ProductDetailScreen extends StatefulWidget {
   final Product product;
   final ProductService? productService;
   final ProductImageService? productImageService;
+  final WishlistService? wishlistService;
   final ValueChanged<Product>? onAddToWishlist;
   final ValueChanged<Product>? onCheckout;
 
@@ -35,8 +38,11 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late Product _product;
   late final ProductImageService _productImageService;
+  late final WishlistService _wishlistService;
   List<ProductImage> _galleryImages = const [];
+  int? _wishlistItemId;
   bool _isWishlisted = false;
+  bool _isTogglingWishlist = false;
   bool _isRefreshing = false;
 
   @override
@@ -44,7 +50,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     super.initState();
     _product = widget.product;
     _productImageService = widget.productImageService ?? ProductImageService();
+    _wishlistService = widget.wishlistService ?? WishlistService();
     _loadGalleryImages();
+    if (widget.wishlistService != null) {
+      _loadWishlistStatus();
+    }
+  }
+
+  Future<void> _loadWishlistStatus() async {
+    if (_product.id <= 0) return;
+    try {
+      final items = await _wishlistService.getWishlists();
+      if (!mounted) return;
+      final match = items.where((w) => w.productId == _product.id).toList();
+      if (match.isNotEmpty) {
+        setState(() {
+          _isWishlisted = true;
+          _wishlistItemId = match.first.id;
+        });
+      }
+    } catch (_) {
+      // Abaikan jika gagal memeriksa status wishlist awal.
+    }
   }
 
   Future<void> _loadGalleryImages() async {
@@ -88,18 +115,51 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return const [];
   }
 
-  void _handleWishlistTap() {
+  Future<void> _handleWishlistTap() async {
     if (widget.onAddToWishlist != null) {
       widget.onAddToWishlist!(_product);
       return;
     }
-    setState(() => _isWishlisted = !_isWishlisted);
-    AppSnackbar.showSuccess(
-      context,
-      _isWishlisted
-          ? '"${_product.name}" ditambahkan ke Wishlist.'
-          : '"${_product.name}" dihapus dari Wishlist.',
-    );
+    if (_isTogglingWishlist) return;
+    setState(() => _isTogglingWishlist = true);
+
+    try {
+      if (_isWishlisted && _wishlistItemId != null) {
+        await _wishlistService.removeFromWishlist(_wishlistItemId!);
+        if (!mounted) return;
+        setState(() {
+          _isWishlisted = false;
+          _wishlistItemId = null;
+        });
+        AppSnackbar.showSuccess(
+          context,
+          '"${_product.name}" dihapus dari Wishlist.',
+        );
+      } else {
+        final created = await _wishlistService.addToWishlist(
+          productId: _product.id,
+        );
+        if (!mounted) return;
+        setState(() {
+          _isWishlisted = true;
+          _wishlistItemId = created.id;
+        });
+        AppSnackbar.showSuccess(
+          context,
+          '"${_product.name}" ditambahkan ke Wishlist.',
+        );
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, e.message);
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.showError(context, 'Gagal memperbarui Wishlist.');
+    } finally {
+      if (mounted) {
+        setState(() => _isTogglingWishlist = false);
+      }
+    }
   }
 
   void _handleCheckoutTap() {

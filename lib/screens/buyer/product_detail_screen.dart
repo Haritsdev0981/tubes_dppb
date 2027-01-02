@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/models/product.dart';
 import 'package:tubes_dppb/models/product_image.dart';
+import 'package:tubes_dppb/services/api_client.dart';
 import 'package:tubes_dppb/services/product_image_service.dart';
 import 'package:tubes_dppb/services/product_service.dart';
 import 'package:tubes_dppb/services/wishlist_service.dart';
@@ -52,7 +53,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _productImageService = widget.productImageService ?? ProductImageService();
     _wishlistService = widget.wishlistService ?? WishlistService();
     _loadGalleryImages();
-    if (widget.wishlistService != null) {
+    if (widget.onAddToWishlist == null) {
       _loadWishlistStatus();
     }
   }

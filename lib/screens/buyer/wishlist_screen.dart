@@ -116,12 +116,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
     }
   }
 
-  void _openDetail(Wishlist item) {
+  Future<void> _openDetail(Wishlist item) async {
     if (item.product == null) {
       AppSnackbar.showInfo(context, 'Detail produk belum tersedia.');
       return;
     }
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ProductDetailScreen(
           product: item.product!,
@@ -129,6 +129,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
         ),
       ),
     );
+    if (mounted) {
+      await _loadWishlists();
+    }
   }
 
   @override
@@ -177,6 +180,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
     return RefreshIndicator(
       onRefresh: _loadWishlists,
       child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(12),
         itemCount: _items.length,
         itemBuilder: (context, index) {

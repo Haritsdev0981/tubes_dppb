@@ -111,6 +111,31 @@ void main() {
     await service.removeFromWishlist(2);
   });
 
+  test('WishlistService propagates duplicate error per BR-23', () async {
+    final mockClient = MockClient((request) async {
+      if (request.method == 'POST' && request.url.path.endsWith('/wishlists')) {
+        return http.Response(
+          jsonEncode({'message': 'Produk sudah ada di wishlist Anda.'}),
+          409,
+        );
+      }
+      return http.Response('Not Found', 404);
+    });
+
+    final service = WishlistService(
+      apiClient: ApiClient(httpClient: mockClient),
+    );
+
+    await expectLater(
+      service.addToWishlist(productId: 5),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 409)
+            .having((e) => e.message, 'message', contains('sudah ada')),
+      ),
+    );
+  });
+
   testWidgets('WishlistScreen lists, edits note, and deletes item',
       (tester) async {
     final wishlists = <Map<String, dynamic>>[

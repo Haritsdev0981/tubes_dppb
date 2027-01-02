@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tubes_dppb/screens/admin/category_management_screen.dart';
 import 'package:tubes_dppb/screens/admin/product_moderation_screen.dart';
+import 'package:tubes_dppb/screens/admin/user_management_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
 import 'package:tubes_dppb/utils/app_theme.dart';
@@ -84,16 +85,7 @@ class _AdminShellState extends State<AdminShell> {
       widget.dashboardTab ?? _AdminDashboardOverview(onSelectTab: _selectTab),
       widget.moderationTab ?? const ProductModerationScreen(),
       widget.categoriesTab ?? const CategoryManagementScreen(),
-      widget.usersTab ??
-          RoleTabPlaceholder(
-            icon: Icons.manage_accounts_outlined,
-            title: 'Kelola Pengguna & Profil',
-            description:
-                'Verifikasi akun mahasiswa, blokir/aktifkan pengguna, kelola akun, atau keluar dari sesi Admin.',
-            issueRef: 'Integrasi CRUD #10 (users)',
-            actionLabel: 'Logout',
-            onAction: _handleLogout,
-          ),
+      widget.usersTab ?? const UserManagementScreen(),
     ];
 
     return Scaffold(

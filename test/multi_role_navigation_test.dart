@@ -29,6 +29,7 @@ void main() {
         theme: AppTheme.lightTheme,
         home: const BuyerShell(
           catalogTab: Center(child: Text('Katalog Tab')),
+          profileTab: Center(child: Text('Profil Buyer Tab')),
         ),
       ),
     );
@@ -61,6 +62,7 @@ void main() {
         theme: AppTheme.lightTheme,
         home: const SellerShell(
           productsTab: Center(child: Text('Produk Seller Tab')),
+          profileTab: Center(child: Text('Profil Seller Tab')),
         ),
       ),
     );
@@ -90,6 +92,7 @@ void main() {
         home: const AdminShell(
           moderationTab: Center(child: Text('Moderasi Tab')),
           categoriesTab: Center(child: Text('Kategori Tab')),
+          usersTab: Center(child: Text('Pengguna Tab')),
         ),
       ),
     );
@@ -129,6 +132,7 @@ void main() {
         home: BuyerShell(
           authService: authService,
           catalogTab: const Center(child: Text('Katalog Tab')),
+          profileTab: const Center(child: Text('Profil Buyer Tab')),
         ),
         routes: {
           AppRoutes.login: (_) => const Scaffold(body: Text('Halaman Login')),

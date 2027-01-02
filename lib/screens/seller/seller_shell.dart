@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tubes_dppb/screens/profile/profile_screen.dart';
 import 'package:tubes_dppb/screens/seller/seller_products_screen.dart';
 import 'package:tubes_dppb/services/auth_service.dart';
 import 'package:tubes_dppb/utils/app_routes.dart';
@@ -90,16 +91,7 @@ class _SellerShellState extends State<SellerShell> {
                 'Pantau status pembayaran pesanan masuk dan perbarui status pengiriman (Processing → Shipped → Delivered).',
             issueRef: 'Integrasi CRUD #13 (orders) & #15 (payments)',
           ),
-      widget.profileTab ??
-          RoleTabPlaceholder(
-            icon: Icons.store_mall_directory_outlined,
-            title: 'Profil Seller',
-            description:
-                'Kelola profil toko/penjual, ajukan verifikasi mahasiswa, atau keluar dari akun.',
-            issueRef: 'Integrasi CRUD #10 (users)',
-            actionLabel: 'Logout',
-            onAction: _handleLogout,
-          ),
+      widget.profileTab ?? const ProfileScreen(),
     ];
 
     return Scaffold(

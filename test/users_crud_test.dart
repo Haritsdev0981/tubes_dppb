@@ -219,6 +219,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pending'), findsWidgets);
 
+    // Tutup SnackBar verifikasi agar tidak menutupi tombol Logout
+    ScaffoldMessenger.of(tester.element(find.byType(ProfileScreen)))
+        .hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+
     // Logout dengan ConfirmDialog
     await tester.ensureVisible(find.text('Logout'));
     await tester.tap(find.text('Logout'));
